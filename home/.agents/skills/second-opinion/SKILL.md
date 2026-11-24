@@ -16,7 +16,7 @@ Write the brief to a file in the scratch directory. The other agent starts with 
 
 - From Claude Code, ask OpenAI through pi. Use `gpt-6.2-sol` unless the user names one. `pi --list-models openai` shows the options, and `gpt-6.2-astra` is the stronger judgment model.
 - From pi, ask Claude. Default `opus`. `fable` when the user asks for the strongest judgment.
-- From either, a second same-family seat with a different effort or model is a weaker but still useful check.
+- From either, a second same-family seat with a different effort or model is a weaker but still useful check. Never for an arena judge, which skips instead.
 
 ## 3. Run it
 
