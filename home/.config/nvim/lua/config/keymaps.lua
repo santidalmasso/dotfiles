@@ -50,6 +50,8 @@ local function navigate_split_or_herdr_pane(wincmd, direction)
       herdr = "herdr"
     end
     vim.fn.system({ herdr, "pane", "focus", "--direction", direction, "--pane", vim.env.HERDR_PANE_ID })
+  elseif vim.env.HC_TERMINAL_ID and vim.env.HC_TERMINAL_ID ~= "" and vim.fn.executable("herdr-app") == 1 then
+    vim.fn.system({ "herdr-app", "do", "pane.go", "--direction", direction })
   end
 end
 
