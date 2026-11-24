@@ -31,7 +31,7 @@ End the brief with: "Finish your reply with a line containing only `SEAT-DONE`."
    # from Claude Code: pi on OpenAI, read-only
    herdr agent start <name> --kind pi --pane <pane> -- \
      --no-session --no-skills --no-extensions --no-context-files \
-     --tools read,grep,find,ls --model openai-codex/<id> --thinking high
+     --tools read,grep,find,ls --model openai/<id> --thinking high
 
    # from pi: Claude, read-only
    herdr agent start <name> --kind claude --pane <pane> -- \
@@ -50,7 +50,7 @@ End the brief with: "Finish your reply with a line containing only `SEAT-DONE`."
 ```bash
 # from Claude Code
 pi -p --no-session --no-skills --no-extensions --no-context-files \
-  --tools read,grep,find,ls --model openai-codex/<id> --thinking high \
+  --tools read,grep,find,ls --model openai/<id> --thinking high \
   "$(cat "$BRIEF")" </dev/null
 
 # from pi (the CLAUDECODE variable must be unset)

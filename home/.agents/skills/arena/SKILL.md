@@ -61,7 +61,7 @@ A herdr seat runs the other family's CLI in a sibling pane the user can watch. I
   ```bash
   # pi candidate (from Claude Code)
   herdr agent start <name> --kind pi --pane <pane> -- \
-    --no-session --no-extensions --model openai-codex/<id> --thinking xhigh
+    --no-session --no-extensions --model openai/<id> --thinking xhigh
 
   # Claude candidate (from pi)
   herdr agent start <name> --kind claude --pane <pane> -- \
