@@ -1,12 +1,13 @@
 {
-  "lastChangelogVersion": "1.4.0",
-  "defaultProvider": "openai-codex",
+  "lastChangelogVersion": "1.6.0",
+  "defaultProvider": "openai",
   "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "high",
   "hideThinkingBlock": false,
   "packages": [
     "npm:pi-web-access",
-    "npm:@plannotator/pi-extension"
+    "npm:@plannotator/pi-extension",
+    "git:github.com/dmmulroy/pi-claude-cli"
   ],
   "compaction": {
     "enabled": true
@@ -24,5 +25,9 @@
   },
   "enableSkillCommands": true,
   "tuiMode": "regular",
-  "fullscreenExitOutput": "transcript"
+  "fullscreenExitOutput": "transcript",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0"
+  },
+  "deviceId": "641ad5c3-e024-49f0-9b83-75074e8704a9"
 }
