@@ -14,7 +14,6 @@ Claude Code takes `model` plus `effort` (`low` to `xhigh`). No role runs at `max
 | Judgment and prose: how explainer, why synthesizer, retro judgment and synthesizer | inherit, effort xhigh | `gpt-6.2-astra` |
 | Other family: retro divergent, decision-log trail review | the **second-opinion** skill, `gpt-6.2-sol` | the **second-opinion** skill, `opus` |
 | Arena runners: one seat per family | `opus`, effort xhigh, plus pi `gpt-6.2-astra` xhigh in a herdr pane | `gpt-6.2-astra`, plus `claude --model opus --effort xhigh` in a herdr pane |
-| Architect runners: one seat per family | `opus`, effort xhigh, plus pi `gpt-6.2-astra` xhigh in a herdr pane | `gpt-6.2-astra`, plus `claude --model opus --effort xhigh` in a herdr pane |
 | Interrogate adversaries: one seat per family | `opus`, effort high, plus pi `gpt-6.2-sol` high in a herdr pane | `gpt-6.2-sol`, plus `claude --model opus --effort high` in a herdr pane |
 | Arena cross-judge: other family, read-only | pi `gpt-6.2-astra` xhigh in a herdr pane | `claude --model opus --effort xhigh` in a herdr pane |
 
