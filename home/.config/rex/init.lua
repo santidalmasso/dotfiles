@@ -1,0 +1,46 @@
+rex.bind("ctrl+a>h", "pane.split", { direction = "left" })
+rex.bind("ctrl+a>j", "pane.split", { direction = "down" })
+rex.bind("ctrl+a>k", "pane.split", { direction = "up" })
+rex.bind("ctrl+a>l", "pane.split", { direction = "right" })
+rex.bind("ctrl+a>f", "pane.zoom")
+rex.bind("ctrl+a>n", "client.tab.next")
+rex.bind("ctrl+a>p", "client.tab.previous")
+
+rex.bind("ctrl+a>ctrl+a", "pane.send_key", { key = "ctrl+a" })
+
+rex.bind("ctrl+;>ctrl+;", "pane.send_key", { key = "ctrl+;" })
+rex.bind("ctrl+;>s", "client.settings")
+rex.bind("ctrl+;>shift+r", "client.config.reload")
+rex.bind("ctrl+;>w", "session.switch")
+rex.bind("ctrl+;>shift+n", "session.new")
+rex.bind("ctrl+;>shift+w", "session.rename")
+rex.bind("ctrl+;>shift+d", "session.close")
+rex.bind("ctrl+;>c", "client.tab.new")
+rex.bind("ctrl+;>shift+t", "client.tab.rename")
+rex.bind("ctrl+;>p", "client.tab.previous")
+rex.bind("ctrl+;>n", "client.tab.next")
+for i = 1, 9 do
+  rex.bind("ctrl+;>" .. i, "client.tab.goto", { index = i })
+end
+rex.bind("ctrl+;>shift+x", "client.tab.close")
+rex.bind("ctrl+;>shift+p", "pane.rename")
+rex.bind("ctrl+;>h", "pane.focus.left")
+rex.bind("ctrl+;>j", "pane.focus.down")
+rex.bind("ctrl+;>k", "pane.focus.up")
+rex.bind("ctrl+;>l", "pane.focus.right")
+rex.bind("ctrl+;>tab", "pane.focus_next")
+rex.bind("ctrl+;>shift+tab", "pane.focus_previous")
+rex.bind("ctrl+;>v", "pane.split", { direction = "right" })
+rex.bind("ctrl+;>-", "pane.split", { direction = "down" })
+rex.bind("ctrl+;>x", "pane.close")
+rex.bind("ctrl+;>z", "pane.zoom")
+rex.bind("ctrl+;>b", "client.sidebar.toggle")
+
+-- prefix r: resize mode (h/j/k/l or arrows; esc or enter to leave)
+rex.mode("resize", { exclusive = true })
+rex.bind("ctrl+;>r", "client.mode.enter", { name = "resize" })
+for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right",
+                        left = "left", down = "down", up = "up", right = "right" }) do
+  rex.bind("resize/" .. key, "pane.resize", { direction = dir })
+end
+rex.bind("resize/enter", "client.mode.exit")
