@@ -46,15 +46,6 @@
       "installedAt": "2026-07-25T20:27:32.702Z",
       "updatedAt": "2026-10-17T19:01:36.224Z"
     },
-    "herdr": {
-      "source": "ogulcancelik/herdr",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/ogulcancelik/herdr.git",
-      "skillPath": "skills/herdr/SKILL.md",
-      "skillFolderHash": "2be0d86d481d1bb29c62e11ef37b78d27d01b478",
-      "installedAt": "2026-07-27T13:04:05.084Z",
-      "updatedAt": "2026-10-17T19:01:45.824Z"
-    },
     "show-me": {
       "source": "humanlayer/skills",
       "sourceType": "github",
@@ -73,15 +64,6 @@
       "pluginName": "mattpocock-skills",
       "installedAt": "2026-09-23T18:29:27.901Z",
       "updatedAt": "2026-09-23T18:29:27.901Z"
-    },
-    "anatomy": {
-      "source": "wheresryan22/anatomy",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/wheresryan22/anatomy.git",
-      "skillPath": "SKILL.md",
-      "skillFolderHash": "e9488296a44211c42701ff71705b7901470ec78f",
-      "installedAt": "2026-10-17T18:10:52.577Z",
-      "updatedAt": "2026-10-17T18:10:52.577Z"
     },
     "write-discoverable-code": {
       "source": "dmmulroy/.dotfiles",

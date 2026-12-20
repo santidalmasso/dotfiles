@@ -24,7 +24,7 @@ When the person is new to the field itself, not only to the code, teach from zer
 
 ## 3. Build the page
 
-One self-contained HTML file through the **effective-html** skill at the Explainer tier. Start from `references/page-template.html` and keep to `references/page-style.md`. Sections in this order. Drop one that has nothing to say.
+One self-contained HTML file. Start from `references/page-template.html` and keep to `references/page-style.md`. Sections in this order. Drop one that has nothing to say.
 
 1. **Masthead.** The name, one sentence that says what it is, who the page is for.
 2. **Map.** Three to seven big parts, what each owns, how they connect. One diagram.
@@ -49,7 +49,7 @@ Put a simplifying assumption in the sentence it qualifies, beside the idea it li
 
 Diagrams follow the **show-me** skill and go into the page as inline SVG: a file tree for ownership, a call tree for flow, a sequence for interaction, pseudocode for an algorithm.
 
-When a mechanism is the heart of the topic, build a **scene** in the 3Blue1Brown manner: a flat figure that steps from the simplest picture to the full one, the same objects moving between steps, one colour per idea, and a playground as the last step. Read `references/scenes.md` before the first scene. Reuse the engine in `assets/scene/` and write only the scene files. The **anatomy** skill's isometric figures are for when the person asks for them.
+When a mechanism is the heart of the topic, build a **scene** in the 3Blue1Brown manner: a flat figure that steps from the simplest picture to the full one, the same objects moving between steps, one colour per idea, and a playground as the last step. Read `references/scenes.md` before the first scene. Reuse the engine in `assets/scene/` and write only the scene files.
 
 Build the first scene, show it with `assets/scene/preview.html`, and get the person's verdict before you build more. A scene is done when its jump audit reports no findings and every step reads in both themes. Claim visual review as "N of N figures checked".
 
