@@ -27,7 +27,8 @@ home/.pi/agent/*
 !home/.pi/agent/AGENTS.md
 !home/.pi/agent/agents/
 
-# ~/.claude holds credentials, transcripts and org-specific settings; track only custom agents and themes.
+# ~/.claude holds credentials, transcripts and org-specific settings; track only custom agents, themes and the CLAUDE.md link.
 home/.claude/*
 !home/.claude/agents/
 !home/.claude/themes/
+!home/.claude/CLAUDE.md

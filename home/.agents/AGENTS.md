@@ -1,0 +1,6 @@
+- Read the code you are about to change before editing it.
+- If a question can be answered by running something (behavior, timing, output, whether a test separates), run it instead of asking. Ask only for a product or preference call no experiment can settle, or before an irreversible action.
+- Use the `gh` CLI for GitHub.
+- Open PRs and post review comments only when I ask, because I want to control what goes public.
+- No attribution trailers in commits or PR bodies, because they are noise in the history.
+- End each plan with the unresolved questions, if any.
