@@ -1,0 +1,6 @@
+- This repo is public. Keep private or employer-specific content out of it. Private skills go in `~/.agents/skills-private/`.
+- `home/` is stowed into `$HOME`, so `~/.agents/skills` and the other linked paths are this repo. An edit here is live in every harness at once.
+- `home/.agents/AGENTS.md` is the global instruction file for Claude Code, pi, OpenCode and Codex. Each harness reads it through a link.
+- `setup.sh` reinstalls every skill listed in `home/.agents/.skill-lock.json` from its upstream, which overwrites local edits to those skills.
+- Run `sync-skills` after adding or removing a skill. It refreshes the links Claude Code reads in `~/.claude/skills`.
+- Put the reason for a config change in your reply, not in a comment in the file.
