@@ -19,7 +19,7 @@ When the person is new to the field itself, not only to the code, teach from zer
 ## 2. Gather, don't guess
 
 - Code: read the README, the agent instruction files, the manifests, and CI yourself for the map. Then the **how** skill over the thing (angles: entry points, the data model, the main flow, boundaries) and the **why** skill, narrowly, on the one or two decisions a newcomer asks "why on earth" about. Keep `why`'s confidence language.
-- A library, technique, or concept: the **find-docs** skill, then the primary source (the spec, the paper, the project's own guide, the Wikipedia article for the general idea). Never memory for an API or a version.
+- A library, technique, or concept: the primary source (the project's current docs, the spec, the paper, the project's own guide, the Wikipedia article for the general idea). Never memory for an API or a version.
 - A source the person hands you (a post, a document, a style reference) that a fetch cannot read: try the **agent-browser** skill, then ask the person to paste the text. Write what depends on it after you have read it.
 
 ## 3. Build the page
