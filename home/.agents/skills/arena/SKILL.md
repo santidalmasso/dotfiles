@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Arena
 
-Read `../santi-mode/references/harness.md` for this harness's tools and `../santi-mode/references/models.md` for the arena rows.
+Read `../santi-mode/references/models.md` for the arena rows. Outside OpenCode, also read `../santi-mode/references/harness.md` for this harness's tools.
 
 Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
 
@@ -16,20 +16,46 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners from the `Arena runners` row in `models.md`. The default is one seat per family. The seat in your own family is a subagent. The other family's seat is an agent in a herdr pane (see Other-family seats below). Outside herdr, run every seat in your own family and say so. If the `Agent` tool or pi rejects a model, use the nearest valid model of the same family or drop the seat, keep at least two runners, and say so. Spawn more runners when the arena covers multiple design directions. Use the same model N times when the work is generation-bound rather than judgment-sensitive. Pick each subagent's effort for the job, per the Subagents section of the **santi-mode** skill.
-4. Give each candidate its own output location, per the **separate-before-serializing-shared-state** principle skill. For code, that means a git worktree: `isolation: "worktree"` for a Claude Code subagent, and `git worktree add <scratch>/arena-<slug>/candidate-<n> -b arena/<slug>-<n>` for a pi subagent or a herdr seat. For anything else, use `<scratch>/arena-<slug>/candidate-<n>/`.
+3. Pick the runners from the `Arena runners` row in `models.md`. The default is one seat per family. If the harness rejects a model, use the nearest valid model of the same family or drop the seat, keep at least two runners, and say so. Spawn more runners when the arena covers multiple design directions. Use the same model N times when the work is generation-bound rather than judgment-sensitive. Pick each seat's effort for the job, per the Subagents section of the **santi-mode** skill.
+4. Give each candidate its own output location, per the **separate-before-serializing-shared-state** principle skill. For code, that means a git worktree: `git worktree add <scratch>/arena-<slug>/candidate-<n> -b arena/<slug>-<n>`, or `isolation: "worktree"` for a Claude Code subagent. For anything else, use `<scratch>/arena-<slug>/candidate-<n>/`.
 
-Write the task to `<scratch>/arena-<slug>/task.md`. Include the artifact, the shared grounding (file paths to read), and the instruction to write the artifact plus a short `RATIONALE.md` in the candidate's own location. The rationale names the alternatives the candidate considered and what it rejected. Finish with: "When the artifact and RATIONALE.md are written, reply with a line containing only `SEAT-DONE`." Leave the rubric out of it.
+Write the task to `<scratch>/arena-<slug>/task.md`. Include the artifact, the shared grounding (file paths to read), and the instruction to write the artifact plus a short `RATIONALE.md` in the candidate's own location. The rationale names the alternatives the candidate considered and what it rejected. Leave the rubric out of it.
 
 ## Phase B: Fan out
 
-Launch every seat in one message. Same-family seats use the "Worker that edits" row of `harness.md` and run in the background. Each gets a pointer to `task.md`, its own output path, and an instruction to report its worktree path in its reply, since the harness picks that path. Herdr seats get the same pointer.
+Launch every seat at once. Each seat gets a pointer to `task.md` and its own output path.
+
+**In OpenCode, with `agent()`.** When the `execute` tool's guide lists `agent()`, run every seat from one script. `task` and `root` are absolute paths:
+
+```js
+const seats = [
+  { n: 1, model: "<Claude runner>" },
+  { n: 2, model: "<OpenAI runner>" },
+]
+const runs = await Promise.allSettled(
+  seats.map((seat) =>
+    agent(`Read ${task} and follow it. Work only inside ${root}/candidate-${seat.n}.`, {
+      agent: "general",
+      model: seat.model,
+      label: `arena candidate ${seat.n}`,
+    }),
+  ),
+)
+return runs.map((run, i) => ({
+  candidate: seats[i].n,
+  report: run.status === "fulfilled" ? run.value : `failed: ${run.reason}`,
+}))
+```
+
+`Promise.allSettled` keeps one failed seat from dropping the others.
+
+**Everywhere else.** The seat in your own family is a subagent from the "Worker that edits" row of `harness.md`, run in the background. Tell it to report its worktree path in its reply, since the harness picks that path. The other family's seat runs headless per step 3 of the **second-opinion** skill, from its own worktree, with write access in place of the read-only flags: pi with `--tools read,grep,find,ls,bash,edit,write`, Claude with `--permission-mode auto`. If the other family's CLI cannot run, run that seat in your own family and say so.
 
 If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, take one model from the `Arena cross-judge` row in `models.md`. The judge is never from the parent's family. If that model is rejected or its seat cannot run, use the nearest valid model of the same family, or skip the judge, and say so. Run it read-only through the **second-opinion** skill's step 3 (herdr inside herdr, headless outside). Write its brief to `<scratch>/arena-<slug>/judge.md`. Give it the rubric and the candidates by path label (candidate-1, candidate-2), but not which model wrote which. Have it score each criterion per candidate and recommend a base with rationale. It runs in parallel with your reading in Phase D. Don't spawn it while candidates are still writing.
+After all Phase B candidates complete, take the model from the `Arena cross-judge` row in `models.md`. The judge is never from the parent's family. If that model is rejected or its seat cannot run, use the nearest valid model of the same family, or skip the judge, and say so. Write its brief to `<scratch>/arena-<slug>/judge.md`. Give it the rubric and the candidates by path label (candidate-1, candidate-2), but not which model wrote which. Have it score each criterion per candidate and recommend a base with rationale. Run it read-only through step 3 of the **second-opinion** skill. When the judge should run the candidates' tests, give it a shell: `agent: "general"` in OpenCode, `bash` added to pi's `--tools`, or `--permission-mode auto` for Claude. Its brief still says "do not edit files". Don't spawn it while candidates are still writing.
 
 ## Phase D: Pick a base
 
@@ -47,30 +73,6 @@ If the candidates converge on one shape, that is strong agreement. Note it and s
 
 Verify the synthesized artifact like any other output, per the **prove-it-works** principle skill. If verification finds a problem the arena missed, either Phase A was wrong (re-frame and re-run) or a candidate caught it and you missed the graft (go back to Phase E). Don't paper over it.
 
-Then clean up what the arena created. Close its herdr panes, remove its worktrees with `git worktree remove`, and delete its `arena/<slug>-*` branches once the synthesis has landed.
+Then clean up what the arena created. Remove its worktrees with `git worktree remove`, and delete its `arena/<slug>-*` branches once the synthesis has landed.
 
 In the arena's report, name the base and why, the cross-judge's verdict or that Phase C skipped the judge, and each graft with its source candidate.
-
-## Other-family seats
-
-A herdr seat runs the other family's CLI in a sibling pane the user can watch. It requires `HERDR_ENV=1`. Follow the herdr procedure in step 3 of the **second-opinion** skill, with these differences:
-
-- **Layout.** Split the first seat from the calling pane, then split each later seat `down` from the previous seat's pane (`herdr pane split <prev-pane> --direction down`). Repeated splits from the calling pane leave unusably narrow columns.
-- **Working directory.** Pass the candidate's worktree or output directory as `--cwd`.
-- **Name.** `arena-<slug>-<n>` for a candidate, `arena-<slug>-judge` for the judge.
-- **Writer flags.** A candidate edits files, so drop the read-only flags:
-
-  ```bash
-  # pi candidate (from Claude Code)
-  herdr agent start <name> --kind pi --pane <pane> -- \
-    --no-session --no-extensions --model openai/<id> --thinking <effort>
-
-  # Claude candidate (from pi)
-  herdr agent start <name> --kind claude --pane <pane> -- \
-    --model opus --effort <effort> --permission-mode auto
-  ```
-
-  `<effort>` is the effort in the seat's `models.md` row.
-
-  The judge keeps second-opinion's read-only flags. Add `bash` to pi's `--tools`, or use `--permission-mode auto` for Claude, when the judge should run the candidates' tests. Its brief still says "do not edit files".
-- **Waiting.** Start one background wait per seat on the `SEAT-DONE` sentinel so the seats run in parallel. Take each pane ID from its own `pane split` response, never from the pattern of earlier IDs, because closed pane IDs are not reused. When a wait times out or the agent shows `blocked`, read the pane before you send input.
