@@ -15,7 +15,6 @@ Read once per session. Skills in this pack name a job, not a tool. This file map
 | Loop until a predicate | `/loop <interval or none> <prompt>`. | `/loop` from the loop extension; the `goal` tools for a budgeted objective. |
 | Structured question to the user | `AskUserQuestion`. | `AskUserQuestion` from the extension. Absent in `-p` mode, so ask in plain text. |
 | Current transcript | `~/.claude/projects/<slug>/<session>.jsonl`. Slug is the cwd with every `/` and `.` turned into `-`. The newest file is this session; `<session>/subagents/` holds subagent transcripts. | `~/.pi/agent/sessions/<slug>/<session>.jsonl`. Slug is `--` plus the cwd with every `/` turned into `-`, plus `--`. |
-| Always-on instructions | `~/.claude/CLAUDE.md`, then the project's `CLAUDE.md`. | `~/.pi/agent/AGENTS.md`, then the project's `AGENTS.md` or `CLAUDE.md`. |
 | Invoke a skill by hand | `/<name>` | `/skill:<name>` |
 
 Read only this workspace's transcript folder. Never glob across other projects' sessions.

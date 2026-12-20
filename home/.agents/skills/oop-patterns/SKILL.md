@@ -1,13 +1,10 @@
 ---
 name: oop-patterns
-description: >
-  Identify and suggest design patterns based on intent, not structure, while actively resisting over-design.
-  Use this skill whenever Claude encounters code with scattered conditionals on type/state, null-checking
-  patterns, global singleton access, or state machine behavior. Also trigger when the user explicitly asks
-  about design patterns, refactoring toward patterns, or when reviewing code that could benefit from
-  replacing if/else chains with polymorphism. This skill covers: Null Object Pattern, Double Dispatch,
-  State Pattern, and Singleton (as a critique). Even if the user doesn't mention "pattern" — if you see
-  repeated conditionals on collaborator type or state transitions buried in if/else, consult this skill.
+description: >-
+  Suggest a design pattern from intent, and resist over-design. Use for conditionals scattered on a
+  collaborator's type or state, repeated null checks, global singleton access, state transitions buried
+  in if/else, or a question about patterns. Covers Null Object, Double Dispatch, State, and a critique
+  of Singleton.
 ---
 
 # OOP Patterns
