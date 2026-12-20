@@ -46,33 +46,6 @@
       "installedAt": "2026-07-25T20:27:32.702Z",
       "updatedAt": "2026-10-17T19:01:36.224Z"
     },
-    "diagnosing-bugs": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
-      "skillFolderHash": "5fdd6cc53385395441910b026c72d71768e993d4",
-      "installedAt": "2026-07-25T20:27:32.706Z",
-      "updatedAt": "2026-10-17T19:01:38.213Z"
-    },
-    "grilling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/productivity/grilling/SKILL.md",
-      "skillFolderHash": "28aceb4c9567b985cb47f7db88cf23c9f33af8b8",
-      "installedAt": "2026-07-25T20:27:32.711Z",
-      "updatedAt": "2026-10-17T19:01:40.228Z"
-    },
-    "improve-codebase-architecture": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
-      "skillFolderHash": "39bd9cc130f7dfcc4e3ea0b3613f6ebed0d0ad2b",
-      "installedAt": "2026-07-25T20:27:32.714Z",
-      "updatedAt": "2026-10-17T19:01:41.895Z"
-    },
     "herdr": {
       "source": "ogulcancelik/herdr",
       "sourceType": "github",
