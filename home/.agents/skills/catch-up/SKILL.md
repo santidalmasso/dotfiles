@@ -1,43 +1,109 @@
 ---
 name: catch-up
-description: "Catch the user up on what changed in this chat since their last message, in plain words and small visuals. List every item waiting on them with what they need to decide it from the reply alone. Use for /catch-up."
-disable-model-invocation: true
+description: "Give the user a scannable plain-Markdown status summary in plain English: theme-grouped, zero internal ledger soup, compact tables or Mermaid diagrams when they beat prose (`catch me up`, `where are we`, `what's left`, `open threads`)."
 ---
 
-# Catch up
+# Catch-up
 
-Catch the user up on what changed in this chat since the last message they wrote before `/catch-up`, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.
+Use this whenever the user asks for status, open threads, or what changed while they were away. Your job is **3-second orientation in plain English**, the way a sharp teammate explains what is happening out loud. Never dump an internal engineering ledger into chat.
 
-Use the **bro** skill's voice, not its task: plain words, short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act. Call each PR, branch, or agent by a name the user would know, not by a label you invented. If a fact needs context to make sense, give the context or leave the fact out.
+Once the user wants to make calls on open items, switch to `decisions` (strictly one decision per message).
 
-## Gather what changed
+## Core rules
 
-Keep this turn read-only. Make visuals only from what you already have: do not change code, start an app or a job, or post anything. Collect your own work since that message, reports from subagents, and messages from anyone else in this chat. Check the current state of each PR, CI run, or agent this chat touched. Check each number you will show against the facts it comes from, and say so when you correct one.
+- **Theme-grouped, never worker-by-worker.** If 4+ workers, PRs, or lanes are running, group them into **2–3 plain-English goals** with counts (`Speed (3)`, `In-process backend (2)`, `Fixes (3)`). Never list every active machine or worker one by one.
+- **Zero internal exhaust by default.** Leave out machine names (`box-07`), branch or ticket codes (`BACKEND-PR-A1-...`), commit hashes, model labels, heartbeat timers (`9s ago`), `file:line` paths, and internal symbol or function names. Keep those in your head and share them only if the user asks to drill in.
+- **0–1 inline code tokens per bullet (prefer zero).** Every backticked token slows down reading. If a bullet has 3+ code tokens, rewrite it in English. Never double-wrap backticks.
+- **60–120 word budget.** Lead with one bold headline and a short italic window or count joined by `·`, highlight the single biggest win or blocker in 1–2 plain sentences, then at most 3–5 short bullets (one line each, no stacked parentheticals).
+- **Checkboxes only for real tracking items.** Use `- [x]` / `- [ ]` for open threads, milestones, or items the user is tracking. For a healthy background fleet with nothing needing the user, plain bullets or a compact table read cleaner than 8 unchecked boxes.
+- **Use compact tables and Mermaid diagrams when they beat prose.**
+  - **Tables:** great for benchmarks, before/after metrics, or side-by-side status. Keep to 2–3 columns with short cells so they stay scannable on a phone.
+  - **Mermaid diagrams:** great for showing pipeline stages, dependency chains, or what unblocks what in one glance.
+- **Deltas only.** Report what changed since the last check-in; collapse unchanged items into one short italic line (*"4 other items unchanged"*).
 
-An action item is a call or step only the user can take, such as a product choice, an approval, an irreversible action, or access you lack. Include any still waiting on the user, even one raised before their last message. Work you can still do yourself is not an action item. Never make up a call to fill the reply. A step the user did not ask for and the work does not need is not an action item, unless it is irreversible and waiting on the user: give it one line and no visual.
+## Bad vs. good (orchestrator / fleet update)
 
-One call can cover many items, such as each PR in a set awaiting merge. For each item, collect its link, what it changes for users, the evidence behind your pick, its risk, and your pick. Write "unknown" for a fact the call needs that you do not know. Leave out a link you do not have.
+**Bad (internal ledger dump, unreadable):**
 
-## Write the reply
+```markdown
+### Live on the 8 active boxes right now (all ticking within the last 53 s)
+- [ ] **box-07** (BACKEND-PR-A1-CC-TIMING, fast-model, 1s ago): finishing in-memory cc_ns on EmitResult + KEEP_STAGE=1 + system toolchain judge.
+- [ ] **box-08** (BITSET-BUF-ASSUME, fast-model, 6s ago): fixing the BufGrow assume(cap >= target) handle-reload bug on bitset_and (1.53x reference).
+- [ ] **box-04** (FIX-CONST-METHOD-RECEIVER-V2, big-model, 9s ago): clean open_dot_node + static_member_receiver fix for mixed-case const K.to_u32() without breaking Clock.tick().
+```
 
-Spend words on the calls, not on the story. Keep what happened under 100 words, not counting pictures, and shorter when less happened. Leave out work that changed nothing for the user. Give each item about 30 words. The reply grows with the number of items: two items need well under 150 words in all, not counting pictures, and thirty need far more. Never cut items or shrink them to stay under a word count: no count in place of a list, and no link in place of an item. A link can add depth, but the reply alone must be enough to decide.
+**Good (3-second plain-English catch-up):**
 
-Open with one short sentence that names what waits on the user, or says nothing does. The action items give the detail. If nothing happened and nothing waits on the user, say so and stop.
+```markdown
+**Compiler fleet is flying** · *14 landed in 2h, nothing stuck*
 
-Then show what happened, pictures first. Show the screenshots and videos the work produced, then any diagram that explains a change. Then sum up in one short bullet per thing the user asked for: what came of it, and whether it is done, still running, failed, or not checked. Write each line the way you would say it out loud: "Search was slow from a missing index", not "Search review: done" or "Slow search: missing index". Name any bug found and fixed on the way. Each line must stay true when read alone. Never mark something done that still waits on the user, and leave out anything the action items say. Under the summary, give at most three short lines that change what the user knows or must do. Then name in one line any work left that you can do yourself.
+String joining is now **2x faster than the reference** (cut 62% of runtime by copying whole words at once).
 
-Then list the action items. Ask the call the user owns, such as merge, approve, or pick, and give your pick. A step you would take first goes in your pick. So does anything that must happen first, and anything that cannot be undone. Give the number or link of each PR, issue, or agent a call is about, also in a call between options.
+**In flight (8 builders across 3 tracks)**
+- **Speed (3):** closing the last two benchmark gaps (string maps and bitset bounds).
+- **In-process backend (2):** adding C function-pointer calls so the compiler can call the backend directly, plus timing the C compiler step.
+- **Fixes (3):** readable parse errors in tests, a const method bug, and moving disk storage off raw libc.
 
-Fit the shape to the call. A call about one item is one bullet: the call, your pick, what it changes for users, the evidence behind your pick, and its risk, with the item named once. When items share a call, write the call and your pick once, then give each item its own bullet, riskiest first: its link and name, what it changes for users, the evidence behind your pick, and its risk. Name an item's pick only where it differs from the call's. Give each item's risk even when it is low, such as "Low risk: only the colors change." Say what waiting costs only when it is more than a delay, such as a deadline or lost data.
+Nothing needs you right now. Want to drill into any of those?
+```
 
-For a call between options, give every option the work weighed, each with what it gets the user and what it costs, and the current state when there is one. Those costs are the call's risk, so add no separate risk line. When the screenshots above show the options, write each option's gain and cost under its screenshot.
+## Other shapes
 
-## Visuals
+**Multi-bucket open threads (at most 3 sections, 5 bullets per section):**
 
-A visual is a picture: a screenshot, a video, a Mermaid diagram, or a focused HTML page drawn through the **show-me** skill. A Markdown table is not a visual, even with before and after columns.
+```markdown
+**Open threads** · *Saturday night*
 
-When something is easier to grasp as a picture than as sentences, draw it: how a design or system works, a PR stack or dependency chain with each PR's state, a before and after of a fix, or options side by side. Never draw a status list, a list of action items, or boxes with nothing connecting them. Never give a fact twice, in text or across visuals.
+**Before Tuesday's flight**
+- [ ] **Insurance renewal:** the enrollment window likely closes tomorrow.
+- [ ] **Conference slides:** final slides and a 5-minute clip due Tuesday.
 
-Keep each visual small enough to read at a glance: at most six boxes, with at most eight words in each. Write labels as plain words a person would say, not tags like "Tests: pass". A fact that needs a sentence belongs in the text, or nowhere.
+**Open from today**
+- [x] **Catch-up skill:** tightened and synced.
+- [ ] **Memory eval:** ready to race 30 tasks against the baseline plugin.
 
-Show screenshots and videos when the change is visible, not only as links: inline where the chat renders images, otherwise gathered with the diagrams in one **show-me** page that you open for the user and link from the reply. If a visible change has none, mark its summary line "No screenshot yet," and say there what changed on screen. Draw diagrams and charts from facts you have: a Mermaid diagram for how things connect and a **show-me** page for numbers or a before and after. Never invent a number, and never draw or generate a picture of a screen you did not capture. Link only artifacts that exist.
+Want to walk through the open decisions one at a time, or jump straight to one?
+```
+
+**Compact table + Mermaid when numbers or dependencies are the story:**
+
+````markdown
+**Memory benchmark** · *30 coding tasks*
+
+| Setup | Pass rate | Avg cost |
+| --- | --- | --- |
+| Plain folder | 63% | $0.42 |
+| Frozen prefix + full-text search | 87% | $0.24 |
+| Embeddings + reranker | 84% | $0.31 |
+
+```mermaid
+flowchart LR
+  A[PR #154 CI] --> B[Tag v0.3.15]
+  B --> C[Windows zip]
+  B --> D[Mac installer + update feed]
+  C & D --> E[Deploy site]
+```
+````
+
+**All clear (nothing needs the user):**
+
+```markdown
+**All clear.** Nothing needs you. PR #9279 merged at 9:12 with zero errors, and the header rollout is finishing on its own.
+```
+
+## Desktop + phone Markdown rules
+
+- **Plain Markdown only.** No custom UI blocks (they rarely render on a phone) and no question widgets.
+- **Bold labels, never `###` headings.** Mobile renderers tend to add a tall gap above them, and some desktop clients draw them smaller than body text.
+- **Single blank lines, never `---`.** Horizontal rules bleed edge to edge across a phone screen.
+- **No `>` blockquotes** except verbatim quotes from a person (they often turn secondary grey).
+- **No emoji bullets, no em dashes, and no robotic `Say **"X"**` trigger boilerplate.**
+- **Never start a line with `#123`.** Many mobile renderers read a leading `#` with no space as a top-level heading. Write `PR #123`.
+- **Use lists or blank lines for breaks.** A single newline collapses to a space in some clients and breaks the line in others, so never stack bare `Label: value` lines without `- `.
+
+## When there is more detail
+
+Keep the chat catch-up just as short, and disclose depth on demand:
+
+1. **One topic needs depth:** expand just that one item in chat when the user asks about it.
+2. **Big research, audit, or multi-PR breakdown:** keep the short catch-up and include **one link** to a dark-mode page with the full details.
