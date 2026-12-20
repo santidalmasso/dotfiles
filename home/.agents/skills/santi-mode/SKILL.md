@@ -17,7 +17,7 @@ The remaining triggers live only here:
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
 - Nontrivial change, architecture decision, or "are we sure?" → **how**. "Teach me this" → **teach**. New to a codebase or topic → **learn**.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking. Ask only for a product or preference call no experiment can settle.
-- Code → name the data shape first, per the **model-the-domain** principle. Naming or renaming anything → **write-discoverable-code**. Across a function boundary → **codebase-design**, designed twice. Contested design → **interrogate**.
+- Code → name the data shape first, per the **model-the-domain** principle. Naming or renaming anything → **write-discoverable-code**. Across a function boundary → **codebase-design** for where the seam goes and **api-design** for what crosses it, designed twice. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**. Agent-facing prose → **writing-for-agents**.
 - Before commit → **simplify** over the diff. Before review → **no-comments**.
 - Shipping UI / CLI → verify on the same surface yourself, with **agent-browser** for browser UIs.
