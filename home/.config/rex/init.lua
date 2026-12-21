@@ -1,13 +1,3 @@
-rex.bind("ctrl+a>h", "pane.split", { direction = "left" })
-rex.bind("ctrl+a>j", "pane.split", { direction = "down" })
-rex.bind("ctrl+a>k", "pane.split", { direction = "up" })
-rex.bind("ctrl+a>l", "pane.split", { direction = "right" })
-rex.bind("ctrl+a>f", "pane.zoom")
-rex.bind("ctrl+a>n", "client.tab.next")
-rex.bind("ctrl+a>p", "client.tab.previous")
-
-rex.bind("ctrl+a>ctrl+a", "pane.send_key", { key = "ctrl+a" })
-
 rex.bind("ctrl+;>ctrl+;", "pane.send_key", { key = "ctrl+;" })
 rex.bind("ctrl+;>s", "client.settings")
 rex.bind("ctrl+;>shift+r", "client.config.reload")
