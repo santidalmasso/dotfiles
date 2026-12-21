@@ -5,7 +5,6 @@ rex.bind("ctrl+;>w", "session.switch")
 rex.bind("ctrl+;>shift+n", "session.new")
 rex.bind("ctrl+;>shift+w", "session.rename")
 rex.bind("ctrl+;>shift+d", "session.close")
-rex.bind("ctrl+;>c", "client.tab.new")
 rex.bind("ctrl+;>shift+t", "client.tab.rename")
 rex.bind("ctrl+;>p", "client.tab.previous")
 rex.bind("ctrl+;>n", "client.tab.next")
@@ -84,6 +83,11 @@ local function open_shell_tab(label, cwd, input)
   end
 end
 
+local function in_bare_repository(cwd)
+  local result = rex.exec({ "git", "-C", cwd, "rev-parse", "--path-format=absolute", "--git-common-dir" })
+  return result ~= nil and result.ok and result.stdout:match("/%.bare%s*$") ~= nil
+end
+
 local function ask_branch(ctx, title, command)
   local cwd = pane_cwd(ctx.block_id) or os.getenv("HOME")
   local branch = rex.ui.input({ title = title, placeholder = "fix/login-redirect", confirm = title })
@@ -103,9 +107,14 @@ end
 rex.action({
   name = "worktree_new",
   title = "Git: New Worktree…",
-  description = "Create a worktree for a branch in this pane's repository and open it in a new tab",
-  keywords = "git worktree branch wt",
+  description = "Create a worktree for a branch in this pane's repository and open it in a new tab, or open a plain new tab outside a .bare repository",
+  keywords = "git worktree branch wt tab",
   run = function(ctx)
+    local cwd = pane_cwd(ctx.block_id) or os.getenv("HOME")
+    if not in_bare_repository(cwd) then
+      rex.client.queue("client.tab.new")
+      return
+    end
     ask_branch(ctx, "New worktree", "wt")
   end,
 })
@@ -182,4 +191,4 @@ rex.action({
   end,
 })
 
-rex.bind("ctrl+;>shift+g", "worktree_new")
+rex.bind("ctrl+;>c", "worktree_new")
