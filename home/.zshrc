@@ -69,3 +69,64 @@ autoload -Uz compinit && compinit -C
 if [ -f '/Users/santidalmasso/Downloads/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/santidalmasso/Downloads/google-cloud-sdk/path.zsh.inc'; fi
 
 if [ -f '/Users/santidalmasso/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/santidalmasso/Downloads/google-cloud-sdk/completion.zsh.inc'; fi
+
+# Worktrees
+WT_SCRIPTS="$HOME/.agents/skills/worktrees/scripts"
+
+_wt_root() {
+  local common
+  common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || { echo "not inside a git repository" >&2; return 1; }
+  [[ ${common:t} == .bare ]] || { echo "$common is not a .bare repository" >&2; return 1; }
+  print -r -- ${common:h}
+}
+
+_wt_open() {
+  local dir
+  dir=$("$@") || return
+  cd "$dir" && "$WT_SCRIPTS/setup-worktree.sh" "$dir"
+}
+
+wt() {
+  [[ -n $1 ]] || { echo "usage: wt <branch> [base]" >&2; return 2; }
+  _wt_open "$WT_SCRIPTS/new-worktree.sh" "${1//\//-}" "$1" ${2:+"$2"}
+}
+
+wtd() {
+  [[ -n $1 ]] || { echo "usage: wtd <branch> [name]" >&2; return 2; }
+  _wt_open "$WT_SCRIPTS/review-worktree.sh" "$@"
+}
+
+wtr() {
+  local keep=()
+  [[ $1 == -k || $1 == --keep-branch ]] && { keep=(--keep-branch); shift; }
+  local root name
+  root=$(_wt_root) || return
+  if [[ -n $1 ]]; then
+    name=${1%/}
+  else
+    name=$(git rev-parse --show-toplevel 2>/dev/null) && name=${name:t} || { echo "usage: wtr [-k] <name>" >&2; return 2; }
+  fi
+  if [[ ${PWD:A} == $root/$name || ${PWD:A} == $root/$name/* ]]; then
+    local default
+    default=$(git -C "$root" symbolic-ref --quiet --short refs/remotes/origin/HEAD) || return
+    cd "$root/${default#origin/}" || return
+  fi
+  "$WT_SCRIPTS/remove-worktree.sh" "${keep[@]}" "$name"
+}
+
+wtcd() {
+  local root
+  root=$(_wt_root) || return
+  cd "$root/${1:-}"
+}
+
+wtl() { git worktree list; }
+wtp() { git worktree prune -v; }
+
+_wt_names() {
+  local root
+  root=$(_wt_root 2>/dev/null) || return
+  local paths=(${(f)"$(git -C "$root" worktree list --porcelain | sed -n 's/^worktree //p')"})
+  compadd -- ${${paths:t}:#.bare}
+}
+compdef _wt_names wtcd wtr
