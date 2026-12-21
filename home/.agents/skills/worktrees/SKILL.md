@@ -1,6 +1,6 @@
 ---
 name: worktrees
-description: Git worktrees in a `.bare` repository root, one folder per branch. Use when cloning a repo for worktrees, creating or removing a worktree, or fixing broken worktree links.
+description: Git worktrees in a `.bare` repository root, one folder per branch. Use when cloning a repo for worktrees, creating, reviewing a branch in, or removing a worktree, or fixing broken worktree links.
 ---
 
 # Worktrees
@@ -39,17 +39,35 @@ scripts/new-worktree.sh <name> <branch> [base]
 
 Run it from `<repo>` or from any worktree in it. It fetches, picks the branch (`--help` gives the order), creates `<repo>/<name>`, and prints that path on stdout. The base defaults to `origin/HEAD`, the remote's default branch as of this fetch.
 
-A new worktree has only tracked files. Before running anything in it, install dependencies with the repo's package manager and copy untracked config the project needs, such as `.env`, from `../main`.
+A new worktree has only tracked files. Prepare it before running anything in it:
 
-Done when `git -C <repo>/<name> status --short --branch` shows the expected branch and the install step succeeded.
+```bash
+scripts/setup-worktree.sh <repo>/<name>
+```
+
+It copies git-ignored local config (`.env*`, `.clasp*.json`, globs listed in `<repo>/.worktree-copy`) and the Doppler scopes from the default branch's worktree, then installs dependencies by lockfile. `--help` gives the details.
+
+Done when `git -C <repo>/<name> status --short --branch` shows the expected branch and `setup-worktree.sh` ends with `ready:`.
 
 A branch can be checked out in only one worktree. When `git` reports the branch is already used by another worktree, work in that one (`git worktree list` shows where).
 
+## Review a branch
+
+```bash
+scripts/review-worktree.sh <branch> [name]
+```
+
+It creates `<repo>/<name>` detached at `origin/<branch>`, with no local branch, and prints the path. Prepare it with `setup-worktree.sh` as above.
+
 ## Remove a worktree
 
-1. Run `git -C <repo>/<name> status --short`. Commit or push every change it lists. Ask the user before discarding any.
-2. From `<repo>`, run `git worktree remove <name>`. Deleting the folder by hand leaves git's record of it in `.bare/worktrees/`.
-3. Delete the branch with `git branch -d <branch>` once it is merged. After a squash merge `-d` refuses, so confirm the merge with `gh pr view <branch>` and use `-D`. Keep an unmerged branch unless the user says to drop it.
+Commit or push every change `git -C <repo>/<name> status --short` lists, and ask the user before discarding any. Then, from `<repo>` or another worktree:
+
+```bash
+scripts/remove-worktree.sh <name>
+```
+
+It refuses a dirty worktree or one containing the current directory, unsets the worktree's Doppler scopes, runs `git worktree remove`, and deletes the branch with `git branch -d`. An unmerged branch stays. After a squash merge, confirm with `gh pr view <branch>` and use `git branch -D`. Keep an unmerged branch unless the user says to drop it.
 
 Done when `<repo>/<name>` is gone and `git -C <repo> worktree list` no longer shows it.
 
