@@ -12,7 +12,9 @@ remote's default branch (<repo>/<default-branch>).
   1. Copies git-ignored local config from source to the same relative path:
      .env, .env.*, *.local.env and .clasp*.json, plus one glob per line from
      <repo>/.worktree-copy. A pattern with a slash matches the whole path,
-     one without matches the file name. Files already present are kept.
+     one without matches the file name. A .worktree-copy line may also name
+     a git-ignored folder, such as apps/web/certs, to copy it whole. Files
+     and folders already present are kept.
   2. Copies every Doppler scope under source to the same path in worktree.
      With no scope under source, runs `doppler setup --no-interactive` when
      the worktree has a doppler.yaml.
@@ -54,18 +56,25 @@ else
 fi
 
 copy_config() {
-  local patterns=('.env' '.env.*' '*.local.env' '.clasp*.json')
+  local default_patterns=('.env' '.env.*' '*.local.env' '.clasp*.json')
+  local listed_patterns=()
   local line
   if [[ -f $root/.worktree-copy ]]; then
     while IFS= read -r line || [[ -n $line ]]; do
-      [[ -z $line || $line == \#* ]] || patterns+=("$line")
+      [[ -z $line || $line == \#* ]] || listed_patterns+=("${line%/}")
     done <"$root/.worktree-copy"
   fi
 
   local path pattern copied=0
+  local patterns=()
   while IFS= read -r -d '' path; do
-    [[ $path == */ ]] && continue
-    for pattern in "${patterns[@]}"; do
+    if [[ $path == */ ]]; then
+      path=${path%/}
+      patterns=(${listed_patterns[@]+"${listed_patterns[@]}"})
+    else
+      patterns=("${default_patterns[@]}" ${listed_patterns[@]+"${listed_patterns[@]}"})
+    fi
+    for pattern in ${patterns[@]+"${patterns[@]}"}; do
       if [[ $pattern == */* ]]; then
         [[ $path == $pattern ]] || continue
       else
@@ -73,7 +82,7 @@ copy_config() {
       fi
       if [[ ! -e $dest/$path ]]; then
         mkdir -p "$(dirname "$dest/$path")"
-        cp -p "$src/$path" "$dest/$path"
+        cp -Rp "$src/$path" "$dest/$path"
         say "copied $path"
         copied=$((copied + 1))
       fi
