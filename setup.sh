@@ -52,6 +52,7 @@ stow home -t ~
 
 setup_node
 install_skills
+cua-driver skills install
 
 # Link public and private skills into both harnesses; rerun `sync-skills` any time
 chmod +x "$HOME/.local/bin/sync-skills"

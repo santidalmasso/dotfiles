@@ -8,6 +8,8 @@
 node_modules
 *__pycache__
 
+home/**/skills/cua-driver
+
 # App runtime state written into stow-symlinked config dirs.
 # ~/.config/{raycast,zed} are symlinks into this repo, so these apps
 # write caches, databases and installed bundles here. None of it is config.
