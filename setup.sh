@@ -8,20 +8,6 @@ setup_node() {
   fnm use --install-if-missing lts-latest
 }
 
-# Reinstall skills that have an upstream source; local ones arrive via stow
-install_skills() {
-  local lock="$HOME/.agents/.skill-lock.json" entries
-  echo "Installing agent skills..."
-  entries=$(awk -F'"' '/^    ".*": \{$/ {n=$2} /^      "source": / {print $4, n}' "$lock" 2>/dev/null || true)
-  if [ -z "$entries" ]; then
-    echo "  warning: parsed no skills from $lock (format changed?); skipping"
-    return
-  fi
-  echo "$entries" | while read -r repo skill; do
-    npx -y skills@latest add -g "$repo" --skill "$skill" -y || true
-  done
-}
-
 echo "Setting up dotfiles..."
 
 # Install Homebrew if not present
@@ -51,7 +37,6 @@ mkdir -p "$HOME/.config/rex"
 stow home -t ~
 
 setup_node
-install_skills
 cua-driver skills install
 
 # Link public and private skills into both harnesses; rerun `sync-skills` any time
